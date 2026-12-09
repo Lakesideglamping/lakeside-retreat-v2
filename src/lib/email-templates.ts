@@ -475,7 +475,18 @@ export function systemAlertHtml(data: {
     <div style="padding:16px 20px;border-radius:6px;margin:0 0 20px;border-left:4px solid ${borderColor};background-color:${bgColor};">
       <h3 style="margin:0 0 12px;font-size:17px;color:#2d5a5a;">Alert Details</h3>
       <p style="margin:4px 0;"><strong>Type:</strong> ${alertTypeUpper}</p>
-      <p style="margin:4px 0;"><strong>Time:</strong> ${escapeHtml(formatNZDateTime(new Date(), { dateStyle: "medium", timeStyle: "short", timeZoneName: "short" }))}</p>
+      <p style="margin:4px 0;"><strong>Time:</strong> ${escapeHtml(formatNZDateTime(new Date(), {
+        // Component options, NOT dateStyle/timeStyle. ECMA-402 forbids mixing
+        // the *Style shorthands with any individual field, and timeZoneName is
+        // a field — so { dateStyle, timeStyle, timeZoneName } throws
+        // "TypeError: Invalid option : option" from the Intl constructor.
+        // That throw happened inside every sendSystemAlert(), which meant the
+        // monitoring emails for cron and webhook failures could not render,
+        // and so never sent. Sentry JAVASCRIPT-NEXTJS (2026-12-10) caught it
+        // only because the admin preview page renders the same template.
+        day: "numeric", month: "short", year: "numeric",
+        hour: "numeric", minute: "2-digit", timeZoneName: "short",
+      }))}</p>
       <p style="margin:4px 0;"><strong>Message:</strong> ${message}</p>
     </div>
 
