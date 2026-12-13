@@ -33,39 +33,41 @@ self.addEventListener('activate', (event) => {
     );
 });
 
+// The only requests this worker answers are for the files it caches. Compare
+// by path, so a query string or the page's origin spelling cannot miss.
+const CACHED_PATHS = new Set(urlsToCache);
+
 self.addEventListener('fetch', (event) => {
-    // Only handle same-origin requests to avoid CSP issues
-    if (!event.request.url.startsWith(self.location.origin)) {
+    // Everything that is not one of the cached files goes straight to the
+    // browser, untouched: page loads, Next's background (RSC) requests,
+    // scripts, optimised images, admin and API calls.
+    //
+    // The worker used to sit in front of every same-origin request that was
+    // not a page load, trying a cache that holds one logo and then the
+    // network. It added nothing to those requests, and it changed how they
+    // failed: whenever its own fetch(event.request) threw, the page got a
+    // manufactured Response.error(), which Chromium logs as "The FetchEvent
+    // for <url> resulted in a network error response" (seen on
+    // /book?a=dome-rose, 14 Dec 2026).
+    //
+    // One way to make that fetch throw needs no network fault at all: with
+    // DevTools open, Chromium re-requests the page with cache
+    // 'only-if-cached' and mode 'no-cors', a combination fetch() refuses to
+    // replay from a worker. So opening the console was enough to produce the
+    // warning. Cancelled requests do not trigger it (tested). A worker that
+    // cannot help a request should not be in its path.
+    if (event.request.method !== 'GET') {
         return;
     }
-
-    // Never intercept admin pages or API calls — let them go direct to the network
     const url = new URL(event.request.url);
-    if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/api/')) {
+    if (url.origin !== self.location.origin || !CACHED_PATHS.has(url.pathname)) {
         return;
     }
 
-    // Leave page loads (HTML) to the browser. HTML is never cached, so the
-    // worker has no offline copy to offer. It used to fall back to
-    // caches.match('/'), which always resolved to undefined, and handing
-    // undefined to respondWith() turned every failed page load into
-    // "TypeError: Failed to convert value to 'Response'" instead of the
-    // browser's normal offline page.
-    if (event.request.mode === 'navigate' ||
-        event.request.destination === 'document' ||
-        event.request.url.endsWith('/') ||
-        event.request.url.endsWith('.html')) {
-        return;
-    }
-
-    // For other requests (images, scripts, etc.), use cache-first. If both
-    // the cache and the network fail, answer with a proper network error
-    // rather than undefined (or an HTML page standing in for an image).
+    // Cache-first for the cached files. If the cache misses and the network
+    // fails too, the rejection reaches the browser as the ordinary failed
+    // load it is.
     event.respondWith(
-        caches.match(event.request)
-            .then((response) => {
-                return response || fetch(event.request);
-            })
-            .catch(() => Response.error())
+        caches.match(event.request).then((response) => response || fetch(event.request))
     );
 });
