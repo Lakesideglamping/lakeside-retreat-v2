@@ -258,16 +258,18 @@ export function bookingConfirmationCottageHtml(data: BookingEmailData): string {
     <h5 style="font-size:16px;color:#2d5a5a;">For your stay:</h5>
     <ul style="padding-left:20px;">
       <li>
-      Your very own private fresh hot tub is available
-      free of charge during your stay.
+      Your wood-fired hot tub is yours to enjoy free of charge between 3:00pm
+      and 9:00pm during your stay. Please book it with us at least 24 hours
+      before you arrive, just reply to this email or call Sandy, so we can
+      have it fired up and ready for you.
     </li>
     <li>
       On arrival, please press the button to open the electric gate. The gate will close
       automatically after two minutes.
     </li>
     <li>
-     The cottage has a non-smoking policy. Please smoke at
-      the patio or in the garden area. Thank you.
+      The cottage is non-smoking inside. Please smoke on the patio or in the
+      garden. Thank you.
     </li>
     <li>
       Enjoy a continental breakfast delivered onsite during your stay. Breakfast options and pricing are available upon request.
@@ -277,7 +279,7 @@ export function bookingConfirmationCottageHtml(data: BookingEmailData): string {
 <p> Cottage check-in time is from 3:00pm. Check-out time is 10:00am.  Early check-in and late check-out can be arranged, subject to availability and an additional charge. Please check with us to confirm. </p>
 
  <h5 style="font-size:16px;color:#2d5a5a;">Parking</h5>
-<p> Free parking is available at the front of the cottage. </p>
+<p> Free parking is available in the double garage and around the property. </p>
 
  <h5 style="font-size:16px;color:#2d5a5a;">Driving Directions</h5>
 <p>We are at:</p>
@@ -290,7 +292,7 @@ export function bookingConfirmationCottageHtml(data: BookingEmailData): string {
 <p> Discover and book Cromwell's most memorable activities at: </p> <p> <a href="https://www.tripadvisor.co.nz/Attractions-g642254-Activities-Cromwell_Central_Otago_Otago_Region_South_Island.html" target="_blank" rel="noopener noreferrer" > Discover Cromwell activities on TripAdvisor </a> </p> 
 
 <h5 style="font-size:16px;color:#2d5a5a;">Need Help During Your Stay?</h5> 
-<p> Should you require any additional help or information during your stay with us, please do not hesitate to contact Steve or Sandy: </p> <p> Phone: <a href="tel:+6421368682">021 368 682</a> </p> <p> Email: <a href="mailto:info@lakesideretreat.co.nz">info@lakesideretreat.co.nz</a> </p> <p> We sincerely thank you for choosing Lakeside Retreat. We hope that you have a comfortable and pleasant stay! </p> 
+<p> Should you require any additional help or information during your stay with us, please do not hesitate to contact Steve or Sandy: </p> <p> Phone: <a href="tel:+6421368682">021 368 682</a> </p> <p> Email: <a href="mailto:info@lakesideretreat.co.nz">info@lakesideretreat.co.nz</a> </p> <p> Instagram: <a href="https://www.instagram.com/lakesideretreatnz/" target="_blank" rel="noopener noreferrer">@lakesideretreatnz</a> </p> <p> We sincerely thank you for choosing Lakeside Retreat. We hope that you have a comfortable and pleasant stay! </p> 
 
 
 ${signOff}
@@ -316,13 +318,16 @@ export function preArrivalHtml(data: BookingEmailData): string {
     propertyTips = `<div ${alertBox("#2196F3")}>
       <h4 style="margin:0 0 6px;">Cottage Reminder</h4>
       <p style="margin:0 0 8px;">Lakeside Cottage is strictly <strong>18+ adults only</strong>. Guests arriving with anyone under 18 will not be accommodated and no refund will be given.</p>
-      <p style="margin:0;">Well-behaved dogs are welcome ($25 flat fee per stay). Please keep them off the furniture and clean up after them on the property.</p>
+      <p style="margin:0 0 8px;">Well-behaved dogs are welcome ($25 flat fee per stay). Please keep them off the furniture and clean up after them on the property.</p>
+      <p style="margin:0;"><strong>Wood-fired hot tub:</strong> free between 3:00pm and 9:00pm. If you'd like it ready for your stay, please let us know at least 24 hours before you arrive. Just reply to this email.</p>
     </div>`;
   }
 
   return layout("Your Stay Starts Soon", `
     <p>Hi ${guestName},</p>
-    <p>We can't wait to welcome you to our unique and tranquil dome in our boutique vineyard for a one-of-a-kind experience.</p>
+    <p>${isCottage
+      ? "We can't wait to welcome you to Lakeside Cottage, right on the shore of Lake Dunstan in our boutique vineyard."
+      : "We can't wait to welcome you to our unique and tranquil dome in our boutique vineyard for a one-of-a-kind experience."}</p>
     <p>As we prepare for your upcoming stay, here are a few details to ensure a smooth and enjoyable experience:</p>
     <div ${detailsBox}>
       <h3 style="margin:0 0 12px;font-size:17px;color:#2d5a5a;">Arrival Details</h3>

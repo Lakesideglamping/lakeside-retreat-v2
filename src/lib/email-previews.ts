@@ -56,7 +56,7 @@ export const emailPreviews: EmailPreview[] = [
     id: "booking_confirmation_cottage",
     label: "Booking confirmation — cottage",
     description:
-      "The cottage version of the same email. Names the hot tub rather than the spa, and the other side of the driveway.",
+      "The cottage version of the same email. The hot tub (free 3pm to 9pm, book 24 hours ahead), double-garage parking, the other side of the driveway, and Instagram.",
     whenSent: "Stripe checkout succeeds (Lakeside Cottage)",
     // Rendered with the cottage slug, not the shared sample's dome-pinot —
     // otherwise the cottage template would preview saying "Dome Pinot".
@@ -69,7 +69,7 @@ export const emailPreviews: EmailPreview[] = [
   {
     id: "pre_arrival",
     label: "Pre-arrival instructions",
-    description: "Check-in code, directions, and what to bring.",
+    description: "Arrival details, self check-in and parking. Cottage guests also get the adults-only, dogs and hot tub reminders.",
     whenSent: "~3 days before check-in (cron)",
     html: () => preArrivalHtml(sampleBooking),
   },

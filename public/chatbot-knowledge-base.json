@@ -92,27 +92,27 @@
       ],
       "views": "Direct Lake Dunstan access and views",
       "petFriendly": true,
-      "petFee": 50,
-      "petPolicy": "Maximum 2 pets. $50 flat fee per stay. Pets must be supervised and not left alone in the cottage."
+      "petFee": 25,
+      "petPolicy": "Maximum 2 pets. $25 flat fee per stay. Pets must be supervised and not left alone in the cottage."
     }
   ],
   "policies": {
     "checkIn": {
       "time": "3:00 PM",
-      "earlyCheckIn": "Often available upon request",
-      "selfCheckIn": "Digital codes provided for flexible arrival"
+      "earlyCheckIn": "Can be arranged, subject to availability and an additional charge",
+      "selfCheckIn": "Your key is waiting on the benchtop with the door unlocked, and Steve or Sandy pop by to welcome you once you're settled"
     },
     "checkOut": {
-      "time": "11:00 AM",
-      "lateCheckOut": "Available by arrangement"
+      "time": "10:00 AM",
+      "lateCheckOut": "Can be arranged, subject to availability and an additional charge"
     },
     "securityDeposit": {
-      "amount": 350,
+      "amount": 300,
       "currency": "NZD",
       "note": "Authorization hold - automatically released 48 hours after checkout"
     },
     "cancellation": "Please contact us for our cancellation policy details",
-    "pets": "Only allowed at Lakeside Cottage. Maximum 2 pets. $50 flat fee per stay.",
+    "pets": "Only allowed at Lakeside Cottage. Maximum 2 pets. $25 flat fee per stay. The domes are strictly no pets.",
     "smoking": "Not permitted in any accommodation"
   },
   "faqs": [
@@ -128,8 +128,8 @@
     },
     {
       "question": "What are your check-in and check-out times?",
-      "answer": "Check-in: 3:00 PM (early check-in often available). Check-out: 11:00 AM (late check-out by arrangement). Self check-in: Digital codes provided for flexible arrival. Hosts available: Steve and Sandy live on-property for immediate assistance. We provide detailed arrival instructions and local recommendations 48 hours before your stay.",
-      "keywords": ["check-in", "checkout", "check-out", "arrival", "time", "early", "late"]
+      "answer": "Check-in is from 3:00 PM and check-out is by 10:00 AM. Early check-in and late check-out can be arranged, subject to availability and an additional charge. Check-in is self check-in: your key will be waiting on the benchtop with the door unlocked, and Steve or Sandy will pop by to welcome you once you're settled. They live on the property, so help is never far away. We send detailed arrival instructions a few days before your stay.",
+      "keywords": ["check-in", "check in", "checkin", "checkout", "check-out", "check out", "arrival", "arrive", "time", "early", "late"]
     },
     {
       "question": "What's the weather like year-round?",
@@ -138,7 +138,7 @@
     },
     {
       "question": "Can we bring our pet?",
-      "answer": "The Lakeside Cottage is pet-friendly! Your furry friends are welcome with prior arrangement. Maximum 2 pets with a $50 flat fee per stay. Pets must be supervised and not left alone in the cottage. The geodesic domes are not suitable for pets.",
+      "answer": "The Lakeside Cottage is pet-friendly! Your furry friends are welcome with prior arrangement. Maximum 2 pets with a $25 flat fee per stay. Pets must be supervised and not left alone in the cottage. The domes are strictly no pets.",
       "keywords": ["pet", "pets", "dog", "dogs", "cat", "animal", "furry"]
     },
     {
@@ -168,8 +168,8 @@
     },
     {
       "question": "What activities are available on Lake Dunstan?",
-      "answer": "Lake Dunstan offers kayaking, paddleboarding, fishing, and scenic walks right from our doorstep. The lake is perfect for photography, bird watching, and water sports. The Cromwell Gorge walks provide stunning views and heritage sites.",
-      "keywords": ["lake", "activities", "kayak", "paddleboard", "fishing", "swim", "water"]
+      "answer": "Lake Dunstan is right on our doorstep, lovely for a swim, fishing and scenic lakeside walks, and wonderful for photography and bird watching. We don't provide kayaks or other water-sports equipment at the retreat. The Cromwell Gorge walks offer stunning views and heritage sites.",
+      "keywords": ["lake", "activities", "kayak", "kayaking", "paddleboard", "paddleboarding", "fishing", "swim", "swimming", "water"]
     },
     {
       "question": "How do I book?",

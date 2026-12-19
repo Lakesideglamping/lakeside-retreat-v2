@@ -20,8 +20,8 @@ interface KnowledgeBase {
   };
   accommodations: Accommodation[];
   policies: {
-    checkIn: { time: string };
-    checkOut: { time: string };
+    checkIn: { time: string; earlyCheckIn: string; selfCheckIn: string };
+    checkOut: { time: string; lateCheckOut: string };
     pets: string;
   };
   faqs: FAQ[];
@@ -130,13 +130,26 @@ async function loadKnowledgeBase(): Promise<KnowledgeBase | null> {
 
 // --- Intent detection ---
 
+/**
+ * Whole-word match. A plain substring test matched the greeting "hi" inside
+ * "which", "this" and "think", so "Is this dome pet friendly?" was answered
+ * "Hello! Welcome to Lakeside Retreat" and the question was never seen.
+ * Exported for the test that guards it.
+ */
+export function containsPhrase(message: string, phrase: string): boolean {
+  const escaped = phrase.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // A plural ending still counts, so "price" matches "prices" and "dome"
+  // matches "domes", as the substring test used to allow.
+  return new RegExp(`\\b${escaped}(?:s|es)?\\b`).test(message);
+}
+
 function matchIntent(
   message: string,
   kb: KnowledgeBase
 ): { response: string; intent: string } | null {
   for (const [intentName, intentData] of Object.entries(kb.intents)) {
     for (const pattern of intentData.patterns) {
-      if (message.includes(pattern.toLowerCase())) {
+      if (containsPhrase(message, pattern)) {
         return { response: intentData.response, intent: intentName };
       }
     }
@@ -154,7 +167,7 @@ function matchFAQ(message: string, kb: KnowledgeBase): string | null {
     let score = 0;
 
     for (const keyword of faq.keywords) {
-      if (message.includes(keyword.toLowerCase())) {
+      if (containsPhrase(message, keyword)) {
         score += 2;
       }
     }
@@ -270,8 +283,9 @@ ${kb.accommodations
   .join("\n")}
 
 POLICIES:
-- Check-in: ${kb.policies.checkIn.time} (early check-in often available)
-- Check-out: ${kb.policies.checkOut.time} (late check-out by arrangement)
+- Check-in: from ${kb.policies.checkIn.time}. Early check-in: ${kb.policies.checkIn.earlyCheckIn}.
+- Self check-in: ${kb.policies.checkIn.selfCheckIn}.
+- Check-out: by ${kb.policies.checkOut.time}. Late check-out: ${kb.policies.checkOut.lateCheckOut}.
 - Pets: ${kb.policies.pets}
 
 DISTANCES:
