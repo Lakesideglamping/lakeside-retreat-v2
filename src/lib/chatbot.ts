@@ -159,7 +159,13 @@ function matchIntent(
 
 // --- FAQ matching with keyword scoring ---
 
-function matchFAQ(message: string, kb: KnowledgeBase): string | null {
+/** What a single keyword hit scores. A general reply (pricing, booking) is one pattern, so it counts the same. */
+const ONE_KEYWORD_SCORE = 2;
+
+function matchFAQ(
+  message: string,
+  kb: KnowledgeBase
+): { answer: string; score: number } | null {
   let bestMatch: string | null = null;
   let bestScore = 0;
 
@@ -179,13 +185,13 @@ function matchFAQ(message: string, kb: KnowledgeBase): string | null {
       }
     }
 
-    if (score > bestScore && score >= 2) {
+    if (score > bestScore && score >= ONE_KEYWORD_SCORE) {
       bestScore = score;
       bestMatch = faq.answer;
     }
   }
 
-  return bestMatch;
+  return bestMatch ? { answer: bestMatch, score: bestScore } : null;
 }
 
 // --- Accommodation matching ---
@@ -374,39 +380,40 @@ export async function processMessage(
   let response: string;
   let intent: string | undefined;
 
-  // 1. Intent detection
+  // 1. A specific FAQ beats a general reply. The general replies (greeting,
+  // pricing, booking...) fire on a single word, so "How much is the security
+  // deposit?" got the nightly price list because of "how much". An FAQ that
+  // matched on more than one word knows more about the question than that.
   const intentMatch = matchIntent(normalizedMessage, kb);
-  if (intentMatch) {
+  const faqMatch = matchFAQ(normalizedMessage, kb);
+  if (faqMatch && (!intentMatch || faqMatch.score > ONE_KEYWORD_SCORE)) {
+    response = faqMatch.answer;
+    intent = "faq";
+  } else if (intentMatch) {
+    // 2. General reply
     response = intentMatch.response;
     intent = intentMatch.intent;
   } else {
-    // 2. FAQ matching
-    const faqResponse = matchFAQ(normalizedMessage, kb);
-    if (faqResponse) {
-      response = faqResponse;
-      intent = "faq";
-    } else {
-      // 3. Accommodation matching
-      const accommodationResponse = matchAccommodation(normalizedMessage, kb);
-      if (accommodationResponse) {
-        response = accommodationResponse;
-        intent = "accommodation";
-      } else if (process.env.OPENAI_API_KEY) {
-        // 4. AI fallback
-        try {
-          response = await getAIResponse(message, history, kb);
-          intent = "ai";
-        } catch (error) {
-          logger.error("AI response failed, using fallback", {
-            error: error instanceof Error ? error.message : String(error),
-          });
-          response = kb.fallback.response;
-          intent = "fallback";
-        }
-      } else {
+    // 3. Accommodation matching
+    const accommodationResponse = matchAccommodation(normalizedMessage, kb);
+    if (accommodationResponse) {
+      response = accommodationResponse;
+      intent = "accommodation";
+    } else if (process.env.OPENAI_API_KEY) {
+      // 4. AI fallback
+      try {
+        response = await getAIResponse(message, history, kb);
+        intent = "ai";
+      } catch (error) {
+        logger.error("AI response failed, using fallback", {
+          error: error instanceof Error ? error.message : String(error),
+        });
         response = kb.fallback.response;
         intent = "fallback";
       }
+    } else {
+      response = kb.fallback.response;
+      intent = "fallback";
     }
   }
 
