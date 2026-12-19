@@ -193,7 +193,14 @@ export function nzHour(now: Date = new Date()): number {
 }
 
 /**
- * Cottage bookings that check out today, counted in New Zealand.
+ * The properties that have a check-out list. Each has its own template
+ * (checkoutInstructionsCottageHtml / checkoutInstructionsDomeHtml), so a
+ * property added later gets nothing until it has a list of its own.
+ */
+export const CHECKOUT_INSTRUCTION_PROPERTIES = ["lakeside-cottage", "dome-pinot", "dome-rose"];
+
+/**
+ * Bookings that check out today, counted in New Zealand.
  *
  * The list goes out at 6am on departure morning. No single UTC hour is 6am
  * in Cromwell all year (18:00 UTC in NZST, 17:00 UTC in NZDT), so the cron
@@ -203,8 +210,8 @@ export function nzHour(now: Date = new Date()): number {
  * the day before departure. check_out is a DATE column, so the bounds are
  * built with Date.UTC.
  *
- * Cottage only: the list (dishwasher, hotplate, BBQ, key on the coffee
- * table) is the cottage's. Direct bookings only, like every guest email.
+ * All three properties, each with its own list. Direct bookings only, like
+ * every guest email.
  */
 export async function findCheckoutInstructionBookings(): Promise<Booking[]> {
   const target = nzToday();
@@ -215,7 +222,7 @@ export async function findCheckoutInstructionBookings(): Promise<Booking[]> {
   const bookings = await prisma.bookings.findMany({
     where: {
       check_out: { gte: startOfDay, lt: endOfDay },
-      accommodation: "lakeside-cottage",
+      accommodation: { in: CHECKOUT_INSTRUCTION_PROPERTIES },
       payment_status: { in: ["paid", "paid_external"] },
       status: "confirmed",
       deleted_at: null,

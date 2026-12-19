@@ -12,12 +12,13 @@ import { prisma } from "@/lib/db";
 const TEMPLATE = "checkout_instructions";
 
 /**
- * The cottage's check-out list, sent at 6am on departure morning.
+ * The check-out list for each guest's property (cottage or dome), sent at
+ * 6am on departure morning.
  *
  * scripts/cron-tick.sh calls this at 17:00 and 18:00 UTC, because 6am in
  * Cromwell is 18:00 UTC in NZST and 17:00 UTC in NZDT. Whichever call lands
  * at 6am New Zealand time sends; the other returns without doing anything.
- * Direct cottage bookings only; see findCheckoutInstructionBookings.
+ * Direct bookings only; see findCheckoutInstructionBookings.
  */
 export async function POST(request: Request) {
   if (!verifyCronSecret(request)) {

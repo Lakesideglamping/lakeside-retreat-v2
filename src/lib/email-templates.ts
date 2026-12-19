@@ -384,9 +384,10 @@ export function preArrivalHtml(data: BookingEmailData): string {
 }
 
 export function checkoutReviewReminderHtml(data: BookingEmailData): string {
-  // No accommodation name: the rewritten copy thanks the guest for their stay
-  // without naming the property, so formatAccommodationName is not needed here.
+  // Every departure email names the guest's dome or cottage, so the thank-you
+  // reads as written for their stay rather than sent to everyone.
   const guestName = escapeHtml(greetingName(data.guest_name));
+  const name = escapeHtml(formatAccommodationName(data.accommodation));
   // The "Get more reviews" link from the Lakeside Glamping Ltd Google Business
   // Profile (2026-10-27). It opens the write-a-review dialog on the Maps
   // listing. The previous value was a guessed slug that landed on google.com.
@@ -394,7 +395,7 @@ export function checkoutReviewReminderHtml(data: BookingEmailData): string {
   
   return layout("How was your stay?", `
     <p>Hi ${guestName},</p>
-    <p>Thank you for choosing Lakeside Retreat. It has been a pleasure to welcome you, and we hope your stay was peaceful, restorative, and a memorable part of your time in Central Otago.</p>
+    <p>Thank you for staying with us at ${name}. It has been a pleasure to welcome you to Lakeside Retreat, and we hope your stay was peaceful, restorative, and a memorable part of your time in Central Otago.</p>
 
     <p>If there was anything during your stay that fell short of expectations, we would be most grateful to hear from you directly. Simply reply to this message — we value your feedback and would welcome the opportunity to make things right.</p>
 
@@ -441,6 +442,44 @@ export function checkoutInstructionsCottageHtml(data: BookingEmailData): string 
     <div ${detailsBox}>
       <h3 style="margin:0 0 8px;font-size:17px;color:#2d5a5a;">Check-out is by 10:00am</h3>
       <p style="margin:0;">We're happy to be flexible where we can, so if you'd like a little longer, just reply to this email or message us this morning. Without an arrangement, a late check-out fee may apply, as we need the time to get the cottage ready for our next guests.</p>
+    </div>
+
+    <p>If anything wasn't quite right during your stay, or you have a suggestion, simply reply to this email. We'd love to hear from you.</p>
+    <p>Safe travels, and we hope you have a great time at your next destination.</p>
+
+    ${signOff}
+  `);
+}
+
+/**
+ * Check-out instructions for Dome Pinot and Dome Rosé, sent at 6am on
+ * departure morning. The hosts' own dome list, as they send it to channel
+ * guests through Uplisting: the domes have a Weber, an induction cooktop and
+ * a spa with a cover, so the list differs from the cottage's. No review ask,
+ * for the same reason as the cottage version.
+ */
+export function checkoutInstructionsDomeHtml(data: BookingEmailData): string {
+  const guestName = escapeHtml(greetingName(data.guest_name));
+  const name = escapeHtml(formatAccommodationName(data.accommodation));
+  const item = 'style="margin:0 0 10px;"';
+
+  return layout("Before You Head Off", `
+    <p>Hi ${guestName},</p>
+    <p>Thank you for staying with us at ${name}. We hope you've had a wonderful time among the vines.</p>
+    <p>Before you leave this morning, could we ask you to do a few things for us:</p>
+
+    <ol style="padding-left:22px;margin:16px 0;">
+      <li ${item}>Check the drawers, cupboards and under the bed for anything you might have left behind.</li>
+      <li ${item}>Leave the key on the table, and close the front door behind you.</li>
+      <li ${item}>Pop the dirty dishes in the dishwasher.</li>
+      <li ${item}>Turn off the lights, the bathroom fan and the heat pump.</li>
+      <li ${item}>Leave the used bath towels in the bathroom or on the clothes rack.</li>
+      <li ${item}>Make sure the Weber and the cooktop are turned off, and put the cover back on the spa.</li>
+    </ol>
+
+    <div ${detailsBox}>
+      <h3 style="margin:0 0 8px;font-size:17px;color:#2d5a5a;">Check-out is by 10:00am</h3>
+      <p style="margin:0;">We're happy to be flexible where we can, so if you'd like a little longer, just reply to this email or message us this morning. Without an arrangement, a late check-out fee may apply, as we need the time to get the dome ready for our next guests.</p>
     </div>
 
     <p>If anything wasn't quite right during your stay, or you have a suggestion, simply reply to this email. We'd love to hear from you.</p>
