@@ -9,7 +9,7 @@
 #   03:00 UTC  -> 15:00 NZST / 16:00 NZDT  -> reconcile-calendar
 #   17:00 + 18:00 UTC -> 06:00 NZ on departure day -> checkout-instructions
 #
-# Check-out instructions go to cottage guests at 6am on departure morning,
+# Check-out instructions go to cottage and dome guests at 6am on departure morning,
 # so the list (key on the bench, towels, dishwasher, BBQ off) is waiting
 # when they wake, before they pack. 6am is 18:00 UTC in NZST but 17:00 UTC
 # in NZDT, so both hours call the route and it sends only when it is 6am in

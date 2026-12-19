@@ -1,17 +1,21 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { checkoutInstructionsCottageHtml } from "../email-templates";
+import {
+  checkoutInstructionsCottageHtml,
+  checkoutInstructionsDomeHtml,
+  checkoutReviewReminderHtml,
+} from "../email-templates";
 import { readFileSync } from "fs";
 import { join } from "path";
 
 /**
- * The cottage check-out list goes out at 6am on departure morning.
+ * The check-out list goes out at 6am on departure morning, to cottage and
+ * dome guests, each with their own property's list.
  *
  * 6am in Cromwell is 18:00 UTC in NZST and 17:00 UTC in NZDT, so the cron
  * calls the route at both and the route sends only when nzHour() is 6. At
  * those UTC hours the server is still on the previous day, so the finder
- * must take "today" from New Zealand. Cottage only: the list is the
- * cottage's (dishwasher, hotplate, BBQ, key on the coffee table). These
- * freeze the clock at the firing times, then check the email's wording.
+ * must take "today" from New Zealand. These freeze the clock at the firing
+ * times, then check each email's wording.
  */
 
 const findMany = vi.fn();
@@ -55,7 +59,7 @@ describe("check-out instructions timing", () => {
     const { where, start, end } = await windowAt("2026-12-19T17:00:00Z");
     expect(start).toBe("2026-12-20");
     expect(end).toBe("2026-12-21");
-    expect(where.accommodation).toBe("lakeside-cottage");
+    expect(where.accommodation).toEqual({ in: ["lakeside-cottage", "dome-pinot", "dome-rose"] });
   });
 
   it("in winter (NZST), the 18:00 UTC call targets today's departures in NZ", async () => {
@@ -127,5 +131,75 @@ describe("check-out instructions email", () => {
 
   it("does not ask for a review: the 4pm email on departure day does that", () => {
     expect(html).not.toMatch(/review/i);
+  });
+});
+
+describe("dome check-out instructions email", () => {
+  const html = checkoutInstructionsDomeHtml({
+    guest_name: "Matt Brown",
+    guest_email: "matt@example.com",
+    accommodation: "dome-rose",
+    check_in: "2027-02-10",
+    check_out: "2027-02-12",
+    num_guests: 2,
+    booking_id: "b_test",
+    booking_reference: "LR-TEST",
+  });
+
+  it("carries every item on the hosts' dome list", () => {
+    for (const phrase of [
+      "Hi Matt,",
+      "Before you leave this morning",
+      "under the bed",
+      "key on the table",
+      "dishwasher",
+      "bathroom fan and the heat pump",
+      "bathroom or on the clothes rack",
+      "Weber and the cooktop",
+      "cover back on the spa",
+      "Check-out is by 10:00am",
+      "get the dome ready",
+    ]) {
+      expect(html, phrase).toContain(phrase);
+    }
+  });
+
+  it("carries none of the cottage-only items, and no review ask", () => {
+    expect(html).not.toMatch(/cottage|hotplate|coffee table/i);
+    expect(html).not.toMatch(/review/i);
+  });
+});
+
+describe("every departure email names the guest's accommodation", () => {
+  const base = {
+    guest_name: "Matt Brown",
+    guest_email: "matt@example.com",
+    check_in: "2027-02-10",
+    check_out: "2027-02-12",
+    num_guests: 2,
+    booking_id: "b_test",
+    booking_reference: "LR-TEST",
+  };
+
+  it("the 6am check-out list", () => {
+    expect(checkoutInstructionsCottageHtml({ ...base, accommodation: "lakeside-cottage" })).toContain("Lakeside Cottage");
+    expect(checkoutInstructionsDomeHtml({ ...base, accommodation: "dome-pinot" })).toContain("Dome Pinot");
+    expect(checkoutInstructionsDomeHtml({ ...base, accommodation: "dome-rose" })).toContain("Dome Rosé");
+  });
+
+  it("the 4pm thank-you and review email", () => {
+    for (const [id, name] of [
+      ["lakeside-cottage", "Lakeside Cottage"],
+      ["dome-pinot", "Dome Pinot"],
+      ["dome-rose", "Dome Rosé"],
+    ]) {
+      expect(checkoutReviewReminderHtml({ ...base, accommodation: id })).toContain(`staying with us at ${name}`);
+    }
+  });
+
+  it("both senders put the property in the subject line", () => {
+    const sender = readFileSync(join(__dirname, "..", "email.ts"), "utf8");
+    expect(sender).toContain("Before you head off today - ${formatAccommodationName(");
+    expect(sender).toContain("how was your stay at ${formatAccommodationName(");
   });
 });

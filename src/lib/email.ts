@@ -11,6 +11,7 @@ import {
   preArrivalHtml,
   checkoutReviewReminderHtml,
   checkoutInstructionsCottageHtml,
+  checkoutInstructionsDomeHtml,
   cancellationHtml,
   systemAlertHtml,
 } from "./email-templates";
@@ -269,7 +270,7 @@ export async function sendPreArrivalInstructions(
   logger.info(`Pre-arrival instructions sent to ${booking.guest_email}`);
 }
 
-/** The cottage's check-out list, at 6am on departure morning. */
+/** The check-out list for the guest's property, at 6am on departure morning. */
 export async function sendCheckoutInstructions(
   booking: TemplateBookingData
 ): Promise<void> {
@@ -279,11 +280,17 @@ export async function sendCheckoutInstructions(
     return;
   }
 
+  // The cottage and the domes have different lists (BBQ and hotplate vs the
+  // Weber, cooktop and spa cover), so the property decides the template.
+  const propertyId = resolveAccommodationId(booking.accommodation);
+  const isCottage = propertyId === "lakeside-cottage";
   await sendAndLog(transporter, {
     from: fromAddress(),
     to: booking.guest_email,
-    subject: "Before you head off today - Lakeside Cottage",
-    html: checkoutInstructionsCottageHtml(booking),
+    subject: `Before you head off today - ${formatAccommodationName(propertyId ?? booking.accommodation)}`,
+    html: isCottage
+      ? checkoutInstructionsCottageHtml(booking)
+      : checkoutInstructionsDomeHtml(booking),
   }, { template: "checkout_instructions", bookingId: booking.booking_id });
   logger.info(`Check-out instructions sent to ${booking.guest_email}`);
 }
@@ -300,7 +307,7 @@ export async function sendCheckoutReviewReminder(
   await sendAndLog(transporter, {
     from: fromAddress(),
     to: booking.guest_email,
-    subject: `${booking.guest_name.split(" ")[0]}, how was your stay at Lakeside Retreat?`,
+    subject: `${booking.guest_name.split(" ")[0]}, how was your stay at ${formatAccommodationName(resolveAccommodationId(booking.accommodation) ?? booking.accommodation)}?`,
     html: checkoutReviewReminderHtml(booking),
   }, { template: "checkout_review_reminder", bookingId: booking.booking_id });
   logger.info(`Review reminder email sent to ${booking.guest_email}`);

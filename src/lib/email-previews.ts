@@ -4,6 +4,7 @@ import {
   preArrivalHtml,
   checkoutReviewReminderHtml,
   checkoutInstructionsCottageHtml,
+  checkoutInstructionsDomeHtml,
   cancellationHtml,
   systemAlertHtml,
   type BookingEmailData,
@@ -85,6 +86,14 @@ export const emailPreviews: EmailPreview[] = [
         ...sampleBooking,
         accommodation: "lakeside-cottage",
       }),
+  },
+  {
+    id: "checkout_instructions_dome",
+    label: "Check-out instructions — domes",
+    description:
+      "The hosts' dome check-out list: belongings, key on the table, dishes, lights and heat pump, towels, Weber and cooktop off and the spa cover back on, and the 10am check-out.",
+    whenSent: "6am NZ time on check-out morning (cron, Dome Pinot / Dome Rosé)",
+    html: () => checkoutInstructionsDomeHtml(sampleBooking),
   },
   {
     id: "checkout_review_reminder",
