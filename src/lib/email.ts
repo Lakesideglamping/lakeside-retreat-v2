@@ -10,6 +10,7 @@ import {
   bookingConfirmationCottageHtml,
   preArrivalHtml,
   checkoutReviewReminderHtml,
+  checkoutInstructionsCottageHtml,
   cancellationHtml,
   systemAlertHtml,
 } from "./email-templates";
@@ -266,6 +267,25 @@ export async function sendPreArrivalInstructions(
     html: preArrivalHtml(booking),
   }, { template: "pre_arrival", bookingId: booking.booking_id });
   logger.info(`Pre-arrival instructions sent to ${booking.guest_email}`);
+}
+
+/** The cottage's check-out list, the evening before departure. */
+export async function sendCheckoutInstructions(
+  booking: TemplateBookingData
+): Promise<void> {
+  const transporter = createTransporter();
+  if (!transporter) {
+    logger.warn("Email not configured - check-out instructions skipped");
+    return;
+  }
+
+  await sendAndLog(transporter, {
+    from: fromAddress(),
+    to: booking.guest_email,
+    subject: "Before you head off tomorrow - Lakeside Cottage",
+    html: checkoutInstructionsCottageHtml(booking),
+  }, { template: "checkout_instructions", bookingId: booking.booking_id });
+  logger.info(`Check-out instructions sent to ${booking.guest_email}`);
 }
 
 export async function sendCheckoutReviewReminder(

@@ -412,6 +412,44 @@ export function checkoutReviewReminderHtml(data: BookingEmailData): string {
   `);
 }
 
+/**
+ * Check-out instructions for Lakeside Cottage, sent the evening before
+ * departure (see the checkout-instructions cron). The hosts' own list, as
+ * they send it to channel guests through Uplisting.
+ *
+ * No review ask: the thank-you and review email goes out at 4pm on the day
+ * of departure, and asking twice inside a day reads as pushy.
+ */
+export function checkoutInstructionsCottageHtml(data: BookingEmailData): string {
+  const guestName = escapeHtml(greetingName(data.guest_name));
+  const item = 'style="margin:0 0 10px;"';
+
+  return layout("Before You Head Off", `
+    <p>Hi ${guestName},</p>
+    <p>Thank you for staying with us at Lakeside Cottage. We hope you've had a wonderful time by the lake.</p>
+    <p>Before you leave tomorrow, could we ask you to do a few things for us:</p>
+
+    <ol style="padding-left:22px;margin:16px 0;">
+      <li ${item}>Check the drawers, cupboards and under the bed for anything you might have left behind.</li>
+      <li ${item}>Leave the key on the coffee table or benchtop, and close the front door behind you.</li>
+      <li ${item}>Leave the used bath towels on the towel rack in the bathroom.</li>
+      <li ${item}>Turn off the lights, the bathroom fan and the heat pump.</li>
+      <li ${item}>Pop the dishes in the dishwasher.</li>
+      <li ${item}>Make sure the BBQ and the hotplate are turned off.</li>
+    </ol>
+
+    <div ${detailsBox}>
+      <h3 style="margin:0 0 8px;font-size:17px;color:#2d5a5a;">Check-out is by 10:00am</h3>
+      <p style="margin:0;">We're happy to be flexible where we can, so if you'd like a little longer, just ask us before your last morning. Without an arrangement, a late check-out fee may apply, as we need the time to get the cottage ready for our next guests.</p>
+    </div>
+
+    <p>If anything wasn't quite right during your stay, or you have a suggestion, simply reply to this email. We'd love to hear from you.</p>
+    <p>Safe travels, and we hope you have a great time at your next destination.</p>
+
+    ${signOff}
+  `);
+}
+
 export function cancellationHtml(
   data: BookingEmailData & { refundEligible: boolean }
 ): string {

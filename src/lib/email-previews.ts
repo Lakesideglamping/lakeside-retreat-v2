@@ -3,6 +3,7 @@ import {
   bookingConfirmationCottageHtml,
   preArrivalHtml,
   checkoutReviewReminderHtml,
+  checkoutInstructionsCottageHtml,
   cancellationHtml,
   systemAlertHtml,
   type BookingEmailData,
@@ -72,6 +73,18 @@ export const emailPreviews: EmailPreview[] = [
     description: "Arrival details, self check-in and parking. Cottage guests also get the adults-only, dogs and hot tub reminders.",
     whenSent: "~3 days before check-in (cron)",
     html: () => preArrivalHtml(sampleBooking),
+  },
+  {
+    id: "checkout_instructions",
+    label: "Check-out instructions — cottage",
+    description:
+      "The hosts' check-out list: belongings, key on the bench, towels, lights and heat pump, dishes, BBQ and hotplate off, and the 10am check-out.",
+    whenSent: "Evening before check-out, 6pm NZST / 7pm NZDT (cron, Lakeside Cottage only)",
+    html: () =>
+      checkoutInstructionsCottageHtml({
+        ...sampleBooking,
+        accommodation: "lakeside-cottage",
+      }),
   },
   {
     id: "checkout_review_reminder",

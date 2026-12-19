@@ -179,6 +179,38 @@ export async function findPreArrivalBookings(): Promise<Booking[]> {
   return eligible;
 }
 
+/**
+ * Cottage bookings that check out tomorrow, counted in New Zealand.
+ *
+ * The checkout-instructions cron fires at 06:00 UTC, which is 18:00 NZST or
+ * 19:00 NZDT, so the guest gets the list on their last evening. At that hour
+ * the server's date and New Zealand's agree, but tomorrow is still counted
+ * from nzToday() so that moving the slot can never quietly target the wrong
+ * day. check_out is a DATE column, so the bounds are built with Date.UTC.
+ *
+ * Cottage only: the list (dishwasher, hotplate, BBQ, key on the coffee
+ * table) is the cottage's. Direct bookings only, like every guest email.
+ */
+export async function findCheckoutInstructionBookings(): Promise<Booking[]> {
+  const target = addDays(nzToday(), 1);
+  const [y, m, d] = target.split("-").map(Number);
+  const startOfDay = new Date(Date.UTC(y, m - 1, d));
+  const endOfDay = new Date(Date.UTC(y, m - 1, d + 1));
+
+  const bookings = await prisma.bookings.findMany({
+    where: {
+      check_out: { gte: startOfDay, lt: endOfDay },
+      accommodation: "lakeside-cottage",
+      payment_status: { in: ["paid", "paid_external"] },
+      status: "confirmed",
+      deleted_at: null,
+      ...directBookingWhere,
+    },
+  });
+
+  return bookings as unknown as Booking[];
+}
+
 // --- Processing functions ---
 
 /**
