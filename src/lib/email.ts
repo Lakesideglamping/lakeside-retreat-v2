@@ -269,7 +269,7 @@ export async function sendPreArrivalInstructions(
   logger.info(`Pre-arrival instructions sent to ${booking.guest_email}`);
 }
 
-/** The cottage's check-out list, the evening before departure. */
+/** The cottage's check-out list, at 6am on departure morning. */
 export async function sendCheckoutInstructions(
   booking: TemplateBookingData
 ): Promise<void> {
@@ -282,7 +282,7 @@ export async function sendCheckoutInstructions(
   await sendAndLog(transporter, {
     from: fromAddress(),
     to: booking.guest_email,
-    subject: "Before you head off tomorrow - Lakeside Cottage",
+    subject: "Before you head off today - Lakeside Cottage",
     html: checkoutInstructionsCottageHtml(booking),
   }, { template: "checkout_instructions", bookingId: booking.booking_id });
   logger.info(`Check-out instructions sent to ${booking.guest_email}`);

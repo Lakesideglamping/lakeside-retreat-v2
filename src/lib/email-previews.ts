@@ -79,7 +79,7 @@ export const emailPreviews: EmailPreview[] = [
     label: "Check-out instructions — cottage",
     description:
       "The hosts' check-out list: belongings, key on the bench, towels, lights and heat pump, dishes, BBQ and hotplate off, and the 10am check-out.",
-    whenSent: "Evening before check-out, 6pm NZST / 7pm NZDT (cron, Lakeside Cottage only)",
+    whenSent: "6am NZ time on check-out morning (cron, Lakeside Cottage only)",
     html: () =>
       checkoutInstructionsCottageHtml({
         ...sampleBooking,

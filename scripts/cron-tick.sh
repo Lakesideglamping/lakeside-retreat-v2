@@ -7,11 +7,13 @@
 #   20:00 UTC  -> 08:00 NZST / 09:00 NZDT  -> pre-arrival
 #   04:00 UTC  -> 16:00 NZST / 17:00 NZDT  -> review-request
 #   03:00 UTC  -> 15:00 NZST / 16:00 NZDT  -> reconcile-calendar
-#   06:00 UTC  -> 18:00 NZST / 19:00 NZDT  -> checkout-instructions
+#   17:00 + 18:00 UTC -> 06:00 NZ on departure day -> checkout-instructions
 #
-# Check-out instructions go to cottage guests on their last evening, so the
-# list (key on the bench, towels, dishwasher, BBQ off) arrives before they
-# pack, not after they have left. The 4pm review-request covers departure day.
+# Check-out instructions go to cottage guests at 6am on departure morning,
+# so the list (key on the bench, towels, dishwasher, BBQ off) is waiting
+# when they wake, before they pack. 6am is 18:00 UTC in NZST but 17:00 UTC
+# in NZDT, so both hours call the route and it sends only when it is 6am in
+# New Zealand; the other call does nothing. The 4pm review-request follows.
 #
 # during-stay was removed. It fired at 00:00 UTC, which is midday in Cromwell
 # on the arrival day — three hours before the 3pm check-in — while telling the
@@ -65,7 +67,7 @@ call /api/cron/retry-uplisting-sync
 case "$hour" in
   20) call /api/cron/pre-arrival ;;
   04) call /api/cron/review-request ;;
-  06) call /api/cron/checkout-instructions ;;
+  17|18) call /api/cron/checkout-instructions ;;
   # Read-only Uplisting reachability check — it fetches blocked dates and
   # logs the counts, writing nothing. Its value is the CRON_FAILURE alert
   # when Uplisting is unreachable, so once a day is plenty.

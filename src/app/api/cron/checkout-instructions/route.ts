@@ -1,21 +1,32 @@
 import { NextResponse } from "next/server";
 import { verifyCronSecret } from "@/lib/cron-auth";
 import { logger } from "@/lib/logger";
-import { findCheckoutInstructionBookings } from "@/lib/marketing-automation";
+import {
+  findCheckoutInstructionBookings,
+  nzHour,
+  CHECKOUT_INSTRUCTIONS_NZ_HOUR,
+} from "@/lib/marketing-automation";
 import { sendCheckoutInstructions, sendSystemAlert } from "@/lib/email";
 import { prisma } from "@/lib/db";
 
 const TEMPLATE = "checkout_instructions";
 
 /**
- * The cottage's check-out list, sent the evening before departure.
+ * The cottage's check-out list, sent at 6am on departure morning.
  *
- * Called by scripts/cron-tick.sh at 06:00 UTC: 18:00 NZST, 19:00 NZDT.
+ * scripts/cron-tick.sh calls this at 17:00 and 18:00 UTC, because 6am in
+ * Cromwell is 18:00 UTC in NZST and 17:00 UTC in NZDT. Whichever call lands
+ * at 6am New Zealand time sends; the other returns without doing anything.
  * Direct cottage bookings only; see findCheckoutInstructionBookings.
  */
 export async function POST(request: Request) {
   if (!verifyCronSecret(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const hour = nzHour();
+  if (hour !== CHECKOUT_INSTRUCTIONS_NZ_HOUR) {
+    return NextResponse.json({ success: true, skipped: `not ${CHECKOUT_INSTRUCTIONS_NZ_HOUR}am in NZ (it is ${hour}:00)` });
   }
 
   try {
@@ -69,8 +80,8 @@ export async function POST(request: Request) {
       failed: failures.length,
     });
 
-    // The finder only looks at tomorrow's departures, so a guest missed
-    // tonight is not offered again. Say so in the alert.
+    // The finder only looks at today's departures at 6am, so a guest missed
+    // now is not offered again. Say so in the alert.
     if (failures.length > 0) {
       sendSystemAlert(
         "CRON_FAILURE",

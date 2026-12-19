@@ -4,13 +4,14 @@ import { readFileSync } from "fs";
 import { join } from "path";
 
 /**
- * The cottage check-out list goes out on the guest's last evening.
+ * The cottage check-out list goes out at 6am on departure morning.
  *
- * The cron fires at 06:00 UTC, which is 18:00 NZST / 19:00 NZDT, and the
- * finder targets bookings checking out TOMORROW in New Zealand. Cottage only:
- * the list is the cottage's (dishwasher, hotplate, BBQ, key on the coffee
- * table). These freeze the clock at the firing time and check the Prisma
- * query, then check the email says what the hosts' own list says.
+ * 6am in Cromwell is 18:00 UTC in NZST and 17:00 UTC in NZDT, so the cron
+ * calls the route at both and the route sends only when nzHour() is 6. At
+ * those UTC hours the server is still on the previous day, so the finder
+ * must take "today" from New Zealand. Cottage only: the list is the
+ * cottage's (dishwasher, hotplate, BBQ, key on the coffee table). These
+ * freeze the clock at the firing times, then check the email's wording.
  */
 
 const findMany = vi.fn();
@@ -48,26 +49,46 @@ async function windowAt(utcIso: string) {
 }
 
 describe("check-out instructions timing", () => {
-  it("in summer (NZDT), targets tomorrow's cottage departures", async () => {
-    // 06:00 UTC on 19 Dec is 19:00 on 19 Dec in Cromwell; tomorrow is the 20th.
-    const { where, start, end } = await windowAt("2026-12-19T06:00:00Z");
+  it("in summer (NZDT), the 17:00 UTC call targets today's departures in NZ", async () => {
+    // 17:00 UTC on 19 Dec is 06:00 on 20 Dec in Cromwell. The server still
+    // thinks it is the 19th; departures on the 20th are the ones to email.
+    const { where, start, end } = await windowAt("2026-12-19T17:00:00Z");
     expect(start).toBe("2026-12-20");
     expect(end).toBe("2026-12-21");
     expect(where.accommodation).toBe("lakeside-cottage");
   });
 
-  it("in winter (NZST), targets tomorrow's cottage departures", async () => {
-    // 06:00 UTC on 10 July is 18:00 on 10 July in Cromwell; tomorrow is the 11th.
-    const { start, end } = await windowAt("2027-07-10T06:00:00Z");
+  it("in winter (NZST), the 18:00 UTC call targets today's departures in NZ", async () => {
+    // 18:00 UTC on 10 July is 06:00 on 11 July in Cromwell.
+    const { start, end } = await windowAt("2027-07-10T18:00:00Z");
     expect(start).toBe("2027-07-11");
     expect(end).toBe("2027-07-12");
   });
 });
 
-describe("check-out instructions schedule", () => {
-  it("is called at 06:00 UTC by the hourly cron script", () => {
+describe("check-out instructions send at 6am New Zealand time, all year", () => {
+  it("knows which of the two calls is 6am in each season", async () => {
+    const { nzHour, CHECKOUT_INSTRUCTIONS_NZ_HOUR } = await import("../marketing-automation");
+    expect(CHECKOUT_INSTRUCTIONS_NZ_HOUR).toBe(6);
+    // Summer: 17:00 UTC is 6am (sends); 18:00 UTC is 7am (does nothing).
+    expect(nzHour(new Date("2026-12-19T17:00:00Z"))).toBe(6);
+    expect(nzHour(new Date("2026-12-19T18:00:00Z"))).toBe(7);
+    // Winter: 17:00 UTC is 5am (does nothing); 18:00 UTC is 6am (sends).
+    expect(nzHour(new Date("2027-07-10T17:00:00Z"))).toBe(5);
+    expect(nzHour(new Date("2027-07-10T18:00:00Z"))).toBe(6);
+  });
+
+  it("the route sends only at that hour", () => {
+    const route = readFileSync(
+      join(__dirname, "..", "..", "app", "api", "cron", "checkout-instructions", "route.ts"),
+      "utf8"
+    );
+    expect(route).toMatch(/if \(hour !== CHECKOUT_INSTRUCTIONS_NZ_HOUR\)/);
+  });
+
+  it("is called at 17:00 and 18:00 UTC by the hourly cron script", () => {
     const tick = readFileSync(join(__dirname, "..", "..", "..", "scripts", "cron-tick.sh"), "utf8");
-    expect(tick).toMatch(/^\s*06\) call \/api\/cron\/checkout-instructions ;;/m);
+    expect(tick).toMatch(/^\s*17\|18\) call \/api\/cron\/checkout-instructions ;;/m);
   });
 });
 
@@ -83,8 +104,10 @@ describe("check-out instructions email", () => {
     booking_reference: "LR-TEST",
   });
 
-  it("greets the guest by first name", () => {
+  it("greets the guest by first name, and speaks to their last morning", () => {
     expect(html).toContain("<p>Hi Simone,</p>");
+    expect(html).toContain("Before you leave this morning");
+    expect(html).not.toMatch(/tomorrow/i);
   });
 
   it("carries every item on the hosts' list", () => {
