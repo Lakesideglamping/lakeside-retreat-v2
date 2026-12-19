@@ -46,6 +46,17 @@ describe("chatbot arrival facts", () => {
   });
 });
 
+describe("chatbot pet fee", () => {
+  it("quotes the fee checkout actually charges, and no other", async () => {
+    // The chatbot said $50 while checkout charged $25.
+    const { getById } = await import("../accommodations");
+    const fee = getById("lakeside-cottage")!.petFee!;
+    expect(kbText).toContain(`$${fee} flat fee per stay`);
+    const quoted = [...kbText.matchAll(/\$(\d+) flat fee per stay/g)].map((m) => Number(m[1]));
+    expect(quoted.every((q) => q === fee)).toBe(true);
+  });
+});
+
 describe("chatbot phrase matching", () => {
   it("matches whole words only, so 'hi' is not found inside 'which' or 'this'", async () => {
     const { containsPhrase } = await import("../chatbot");
