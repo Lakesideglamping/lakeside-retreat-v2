@@ -52,6 +52,26 @@ describe("dome booking confirmation", () => {
   });
 });
 
+describe("guest greeting", () => {
+  it("greets by first name in every guest email, the way the hosts write", async () => {
+    const { checkoutReviewReminderHtml, cancellationHtml, greetingName } = await import("../email-templates");
+    const full = { ...sample, guest_name: "Simone Smith" };
+    const emails = [
+      bookingConfirmationHtml({ ...full, accommodation: "dome-pinot" }),
+      bookingConfirmationCottageHtml({ ...full, accommodation: "lakeside-cottage" }),
+      preArrivalHtml({ ...full, accommodation: "lakeside-cottage" }),
+      checkoutReviewReminderHtml({ ...full, accommodation: "dome-rose" }),
+      cancellationHtml({ ...full, accommodation: "dome-rose", refundEligible: true }),
+    ];
+    for (const html of emails) {
+      expect(html).toMatch(/<p>(Dear|Hi) Simone,<\/p>/);
+      expect(html).not.toContain("Simone Smith,");
+    }
+    expect(greetingName("  Simone   Smith ")).toBe("Simone");
+    expect(greetingName("")).toBe("there");
+  });
+});
+
 describe("pre-arrival email", () => {
   it("names the cottage, never a dome, for cottage guests", () => {
     const html = preArrivalHtml({ ...sample, accommodation: "lakeside-cottage" });

@@ -33,6 +33,17 @@ export function escapeHtml(value: unknown): string {
     .replace(/'/g, "&#39;");
 }
 
+/**
+ * The name a guest is greeted by: the first word of what they typed in the
+ * booking form's "Full Name" field. The hosts write "Dear Simone", not
+ * "Dear Simone Smith", and the review email's subject already used the first
+ * name. Falls back to "there" ("Hi there,") if the field is somehow empty.
+ */
+export function greetingName(fullName: unknown): string {
+  const first = String(fullName ?? "").trim().split(/\s+/)[0];
+  return first || "there";
+}
+
 export function formatAccommodationName(slug: string): string {
   const names: Record<string, string> = {
     "dome-pinot": "Dome Pinot",
@@ -167,7 +178,7 @@ const signOff = `<p style="margin-top:28px;"><br>Warm regards,<br><br><br/>Steve
 
 export function bookingConfirmationHtml(data: BookingEmailData): string {
   const name = escapeHtml(formatAccommodationName(data.accommodation));
-  const guestName = escapeHtml(data.guest_name);
+  const guestName = escapeHtml(greetingName(data.guest_name));
   const numGuests = escapeHtml(data.num_guests);
   const totalPrice = escapeHtml(formatPrice(data.total_price));
   const bookingId = escapeHtml(displayReference(data));
@@ -236,7 +247,7 @@ ${signOff}
 
 export function bookingConfirmationCottageHtml(data: BookingEmailData): string {
   const name = escapeHtml(formatAccommodationName(data.accommodation));
-  const guestName = escapeHtml(data.guest_name);
+  const guestName = escapeHtml(greetingName(data.guest_name));
   const numGuests = escapeHtml(data.num_guests);
   const totalPrice = escapeHtml(formatPrice(data.total_price));
   const bookingId = escapeHtml(displayReference(data));
@@ -303,7 +314,7 @@ ${signOff}
 
 export function preArrivalHtml(data: BookingEmailData): string {
   const name = escapeHtml(formatAccommodationName(data.accommodation));
-  const guestName = escapeHtml(data.guest_name);
+  const guestName = escapeHtml(greetingName(data.guest_name));
   const numGuests = escapeHtml(data.num_guests);
   const isDome = data.accommodation === "dome-pinot" || data.accommodation === "dome-rose";
   const isCottage = data.accommodation === "lakeside-cottage";
@@ -375,7 +386,7 @@ export function preArrivalHtml(data: BookingEmailData): string {
 export function checkoutReviewReminderHtml(data: BookingEmailData): string {
   // No accommodation name: the rewritten copy thanks the guest for their stay
   // without naming the property, so formatAccommodationName is not needed here.
-  const guestName = escapeHtml(data.guest_name);
+  const guestName = escapeHtml(greetingName(data.guest_name));
   // The "Get more reviews" link from the Lakeside Glamping Ltd Google Business
   // Profile (2026-10-27). It opens the write-a-review dialog on the Maps
   // listing. The previous value was a guessed slug that landed on google.com.
@@ -405,7 +416,7 @@ export function cancellationHtml(
   data: BookingEmailData & { refundEligible: boolean }
 ): string {
   const name = escapeHtml(formatAccommodationName(data.accommodation));
-  const guestName = escapeHtml(data.guest_name);
+  const guestName = escapeHtml(greetingName(data.guest_name));
   const numGuests = escapeHtml(data.num_guests);
   const totalPrice = escapeHtml(formatPrice(data.total_price));
   const bookingId = escapeHtml(displayReference(data));
