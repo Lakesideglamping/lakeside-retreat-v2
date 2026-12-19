@@ -33,6 +33,17 @@ export function escapeHtml(value: unknown): string {
     .replace(/'/g, "&#39;");
 }
 
+/**
+ * The name a guest is greeted by: the first word of what they typed in the
+ * booking form's "Full Name" field. The hosts write "Dear Simone", not
+ * "Dear Simone Smith", and the review email's subject already used the first
+ * name. Falls back to "there" ("Hi there,") if the field is somehow empty.
+ */
+export function greetingName(fullName: unknown): string {
+  const first = String(fullName ?? "").trim().split(/\s+/)[0];
+  return first || "there";
+}
+
 export function formatAccommodationName(slug: string): string {
   const names: Record<string, string> = {
     "dome-pinot": "Dome Pinot",
@@ -167,7 +178,7 @@ const signOff = `<p style="margin-top:28px;"><br>Warm regards,<br><br><br/>Steve
 
 export function bookingConfirmationHtml(data: BookingEmailData): string {
   const name = escapeHtml(formatAccommodationName(data.accommodation));
-  const guestName = escapeHtml(data.guest_name);
+  const guestName = escapeHtml(greetingName(data.guest_name));
   const numGuests = escapeHtml(data.num_guests);
   const totalPrice = escapeHtml(formatPrice(data.total_price));
   const bookingId = escapeHtml(displayReference(data));
@@ -236,7 +247,7 @@ ${signOff}
 
 export function bookingConfirmationCottageHtml(data: BookingEmailData): string {
   const name = escapeHtml(formatAccommodationName(data.accommodation));
-  const guestName = escapeHtml(data.guest_name);
+  const guestName = escapeHtml(greetingName(data.guest_name));
   const numGuests = escapeHtml(data.num_guests);
   const totalPrice = escapeHtml(formatPrice(data.total_price));
   const bookingId = escapeHtml(displayReference(data));
@@ -303,7 +314,7 @@ ${signOff}
 
 export function preArrivalHtml(data: BookingEmailData): string {
   const name = escapeHtml(formatAccommodationName(data.accommodation));
-  const guestName = escapeHtml(data.guest_name);
+  const guestName = escapeHtml(greetingName(data.guest_name));
   const numGuests = escapeHtml(data.num_guests);
   const isDome = data.accommodation === "dome-pinot" || data.accommodation === "dome-rose";
   const isCottage = data.accommodation === "lakeside-cottage";
@@ -375,7 +386,7 @@ export function preArrivalHtml(data: BookingEmailData): string {
 export function checkoutReviewReminderHtml(data: BookingEmailData): string {
   // No accommodation name: the rewritten copy thanks the guest for their stay
   // without naming the property, so formatAccommodationName is not needed here.
-  const guestName = escapeHtml(data.guest_name);
+  const guestName = escapeHtml(greetingName(data.guest_name));
   // The "Get more reviews" link from the Lakeside Glamping Ltd Google Business
   // Profile (2026-10-27). It opens the write-a-review dialog on the Maps
   // listing. The previous value was a guessed slug that landed on google.com.
@@ -401,11 +412,49 @@ export function checkoutReviewReminderHtml(data: BookingEmailData): string {
   `);
 }
 
+/**
+ * Check-out instructions for Lakeside Cottage, sent at 6am on departure
+ * morning (see the checkout-instructions cron). The hosts' own list, as
+ * they send it to channel guests through Uplisting.
+ *
+ * No review ask: the thank-you and review email goes out at 4pm on the day
+ * of departure, and asking twice inside a day reads as pushy.
+ */
+export function checkoutInstructionsCottageHtml(data: BookingEmailData): string {
+  const guestName = escapeHtml(greetingName(data.guest_name));
+  const item = 'style="margin:0 0 10px;"';
+
+  return layout("Before You Head Off", `
+    <p>Hi ${guestName},</p>
+    <p>Thank you for staying with us at Lakeside Cottage. We hope you've had a wonderful time by the lake.</p>
+    <p>Before you leave this morning, could we ask you to do a few things for us:</p>
+
+    <ol style="padding-left:22px;margin:16px 0;">
+      <li ${item}>Check the drawers, cupboards and under the bed for anything you might have left behind.</li>
+      <li ${item}>Leave the key on the coffee table or benchtop, and close the front door behind you.</li>
+      <li ${item}>Leave the used bath towels on the towel rack in the bathroom.</li>
+      <li ${item}>Turn off the lights, the bathroom fan and the heat pump.</li>
+      <li ${item}>Pop the dishes in the dishwasher.</li>
+      <li ${item}>Make sure the BBQ and the hotplate are turned off.</li>
+    </ol>
+
+    <div ${detailsBox}>
+      <h3 style="margin:0 0 8px;font-size:17px;color:#2d5a5a;">Check-out is by 10:00am</h3>
+      <p style="margin:0;">We're happy to be flexible where we can, so if you'd like a little longer, just reply to this email or message us this morning. Without an arrangement, a late check-out fee may apply, as we need the time to get the cottage ready for our next guests.</p>
+    </div>
+
+    <p>If anything wasn't quite right during your stay, or you have a suggestion, simply reply to this email. We'd love to hear from you.</p>
+    <p>Safe travels, and we hope you have a great time at your next destination.</p>
+
+    ${signOff}
+  `);
+}
+
 export function cancellationHtml(
   data: BookingEmailData & { refundEligible: boolean }
 ): string {
   const name = escapeHtml(formatAccommodationName(data.accommodation));
-  const guestName = escapeHtml(data.guest_name);
+  const guestName = escapeHtml(greetingName(data.guest_name));
   const numGuests = escapeHtml(data.num_guests);
   const totalPrice = escapeHtml(formatPrice(data.total_price));
   const bookingId = escapeHtml(displayReference(data));

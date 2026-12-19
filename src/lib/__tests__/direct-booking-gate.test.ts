@@ -59,6 +59,7 @@ describe("every guest-email finder gates on booking source", () => {
   const finders = [
     "findPreArrivalBookings",
     "findReviewCandidates",
+    "findCheckoutInstructionBookings",
   ] as const;
 
   for (const name of finders) {

@@ -106,11 +106,6 @@
       "time": "10:00 AM",
       "lateCheckOut": "Can be arranged, subject to availability and an additional charge"
     },
-    "securityDeposit": {
-      "amount": 300,
-      "currency": "NZD",
-      "note": "Authorization hold - automatically released 48 hours after checkout"
-    },
     "cancellation": "Please contact us for our cancellation policy details",
     "pets": "Only allowed at Lakeside Cottage. Maximum 2 pets. $25 flat fee per stay. The domes are strictly no pets.",
     "smoking": "Not permitted in any accommodation"
@@ -118,7 +113,7 @@
   "faqs": [
     {
       "question": "What's included in my stay?",
-      "answer": "Dome guests receive: Continental breakfast, private spa access, stovetop cooking & Weber BBQ, 55\" OLED TV, air conditioning, free WiFi, and parking. Cottage guests receive: Complete cooking facilities with outdoor BBQ, wood-fired hot tub, garage parking, washing machine, pet-friendly accommodation, and direct lake access. All guests enjoy: Access to 16.72kW solar system tours, cycle trail maps, local winery recommendations, and Steve and Sandy's personal hosting.",
+      "answer": "Dome guests receive: Continental breakfast, private spa access, stovetop cooking & Weber BBQ, 55\" OLED TV, air conditioning, free WiFi, and parking. Cottage guests receive: Kitchenette (hotplate, fridge, microwave, coffee machine, dishwasher) with outdoor BBQ, wood-fired hot tub, garage parking, washing machine, pet-friendly accommodation, and direct lake access. All guests enjoy: Access to 16.72kW solar system tours, cycle trail maps, local winery recommendations, and Steve and Sandy's personal hosting.",
       "keywords": ["included", "amenities", "breakfast", "spa", "wifi", "parking"]
     },
     {
@@ -139,7 +134,7 @@
     {
       "question": "Can we bring our pet?",
       "answer": "The Lakeside Cottage is pet-friendly! Your furry friends are welcome with prior arrangement. Maximum 2 pets with a $25 flat fee per stay. Pets must be supervised and not left alone in the cottage. The domes are strictly no pets.",
-      "keywords": ["pet", "pets", "dog", "dogs", "cat", "animal", "furry"]
+      "keywords": ["pet", "pets", "dog", "dogs", "cat", "animal", "furry", "pet fee", "dog fee"]
     },
     {
       "question": "How far are you from Queenstown/Wanaka?",
@@ -173,13 +168,13 @@
     },
     {
       "question": "How do I book?",
-      "answer": "You can book directly through our website by clicking the 'Book Now' button, selecting your preferred accommodation and dates. We accept credit card payments through Stripe. You'll receive instant confirmation and detailed arrival instructions 48 hours before your stay.",
+      "answer": "You can book directly through our website by clicking the 'Book Now' button, selecting your preferred accommodation and dates. We accept credit card payments through Stripe. You'll receive instant confirmation, and detailed arrival instructions a few days before your stay.",
       "keywords": ["book", "booking", "reserve", "reservation", "payment", "pay"]
     },
     {
-      "question": "What is the security deposit?",
-      "answer": "We require a $300 NZD security deposit as an authorization hold on your card. This is NOT charged - it's just a hold that is automatically released 48 hours after checkout, assuming no damage to the property.",
-      "keywords": ["deposit", "security", "bond", "hold", "charge"]
+      "question": "Do you take a security deposit or bond?",
+      "answer": "We don't take a security deposit or bond, and nothing is held on your card. As our terms set out, guests are responsible for any damage to the property, furnishings or equipment during their stay, and damage costs are charged to the card used for the booking.",
+      "keywords": ["deposit", "security deposit", "bond", "hold", "damage", "break", "broken", "breakage"]
     }
   ],
   "intents": {

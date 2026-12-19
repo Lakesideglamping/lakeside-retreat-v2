@@ -179,6 +179,53 @@ export async function findPreArrivalBookings(): Promise<Booking[]> {
   return eligible;
 }
 
+/** The New Zealand hour the cottage check-out list goes out on departure morning. */
+export const CHECKOUT_INSTRUCTIONS_NZ_HOUR = 6;
+
+/** The current hour (0-23) in New Zealand, whatever the server's timezone. */
+export function nzHour(now: Date = new Date()): number {
+  const hour = new Intl.DateTimeFormat("en-NZ", {
+    timeZone: "Pacific/Auckland",
+    hour: "numeric",
+    hourCycle: "h23",
+  }).format(now);
+  return Number(hour);
+}
+
+/**
+ * Cottage bookings that check out today, counted in New Zealand.
+ *
+ * The list goes out at 6am on departure morning. No single UTC hour is 6am
+ * in Cromwell all year (18:00 UTC in NZST, 17:00 UTC in NZDT), so the cron
+ * calls the job at both and the route sends only when nzHour() is 6. At
+ * either hour the server is still on the previous UTC day, which is exactly
+ * why "today" must come from nzToday(): the server's own date would target
+ * the day before departure. check_out is a DATE column, so the bounds are
+ * built with Date.UTC.
+ *
+ * Cottage only: the list (dishwasher, hotplate, BBQ, key on the coffee
+ * table) is the cottage's. Direct bookings only, like every guest email.
+ */
+export async function findCheckoutInstructionBookings(): Promise<Booking[]> {
+  const target = nzToday();
+  const [y, m, d] = target.split("-").map(Number);
+  const startOfDay = new Date(Date.UTC(y, m - 1, d));
+  const endOfDay = new Date(Date.UTC(y, m - 1, d + 1));
+
+  const bookings = await prisma.bookings.findMany({
+    where: {
+      check_out: { gte: startOfDay, lt: endOfDay },
+      accommodation: "lakeside-cottage",
+      payment_status: { in: ["paid", "paid_external"] },
+      status: "confirmed",
+      deleted_at: null,
+      ...directBookingWhere,
+    },
+  });
+
+  return bookings as unknown as Booking[];
+}
+
 // --- Processing functions ---
 
 /**
