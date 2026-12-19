@@ -54,6 +54,22 @@ describe("chatbot pet fee", () => {
     expect(kbText).toContain(`$${fee} flat fee per stay`);
     const quoted = [...kbText.matchAll(/\$(\d+) flat fee per stay/g)].map((m) => Number(m[1]));
     expect(quoted.every((q) => q === fee)).toBe(true);
+    // The structured field too, not just the prose: it said 50 after the
+    // text had been corrected.
+    const cottage = (JSON.parse(kbText) as { accommodations: { id: string; petFee?: number }[] })
+      .accommodations.find((a) => a.id === "lakeside-cottage");
+    expect(cottage?.petFee).toBe(fee);
+  });
+});
+
+describe("chatbot security deposit", () => {
+  it("matches the $300 hold the bookings table records", () => {
+    const schema = readFileSync(join(ROOT, "prisma", "schema.prisma"), "utf8");
+    const dbDefault = Number(/security_deposit_amount\s+Decimal\?\s+@default\(([\d.]+)\)/.exec(schema)![1]);
+    const kbDeposit = (JSON.parse(kbText) as { policies: { securityDeposit: { amount: number } } })
+      .policies.securityDeposit.amount;
+    expect(kbDeposit).toBe(dbDefault);
+    expect(kbText).toContain(`$${dbDefault} NZD security deposit`);
   });
 });
 

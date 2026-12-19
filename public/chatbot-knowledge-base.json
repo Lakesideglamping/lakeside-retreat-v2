@@ -92,7 +92,7 @@
       ],
       "views": "Direct Lake Dunstan access and views",
       "petFriendly": true,
-      "petFee": 50,
+      "petFee": 25,
       "petPolicy": "Maximum 2 pets. $25 flat fee per stay. Pets must be supervised and not left alone in the cottage."
     }
   ],
@@ -107,7 +107,7 @@
       "lateCheckOut": "Can be arranged, subject to availability and an additional charge"
     },
     "securityDeposit": {
-      "amount": 350,
+      "amount": 300,
       "currency": "NZD",
       "note": "Authorization hold - automatically released 48 hours after checkout"
     },
