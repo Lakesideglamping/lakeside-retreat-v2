@@ -63,13 +63,29 @@ describe("chatbot pet fee", () => {
 });
 
 describe("chatbot security deposit", () => {
-  it("matches the $300 hold the bookings table records", () => {
-    const schema = readFileSync(join(ROOT, "prisma", "schema.prisma"), "utf8");
-    const dbDefault = Number(/security_deposit_amount\s+Decimal\?\s+@default\(([\d.]+)\)/.exec(schema)![1]);
-    const kbDeposit = (JSON.parse(kbText) as { policies: { securityDeposit: { amount: number } } })
-      .policies.securityDeposit.amount;
-    expect(kbDeposit).toBe(dbDefault);
-    expect(kbText).toContain(`$${dbDefault} NZD security deposit`);
+  /**
+   * The $300 bond was removed on 2026-09-06: the hold was placed at booking,
+   * so Stripe expired it before most guests arrived. The terms, pages and
+   * emails dropped it, but the chatbot kept telling guests a $300 hold was
+   * required until 2026-12-19. These keep the chatbot in step with checkout.
+   */
+  it("says there is no bond, because checkout takes none", () => {
+    const webhook = readFileSync(join(ROOT, "src", "app", "api", "stripe", "webhook", "route.ts"), "utf8");
+    expect(webhook).toContain(`security_deposit_status: "not_applicable"`);
+
+    const faqs = (JSON.parse(kbText) as { faqs: { question: string; answer: string }[] }).faqs;
+    const deposit = faqs.find((f) => /deposit|bond/i.test(f.question));
+    expect(deposit?.answer).toMatch(/don't take a security deposit or bond/);
+  });
+
+  it("never promises or describes a hold on the guest's card", () => {
+    expect(kbText).not.toMatch(/require[^."]*deposit/i);
+    expect(kbText).not.toMatch(/authori[sz]ation hold/i);
+    expect(kbText).not.toMatch(/\$\d+ NZD security deposit/i);
+  });
+
+  it("matches the terms: damage is charged to the card on file", () => {
+    expect(terms).toContain("Damage costs will be charged to the card on file.");
   });
 });
 

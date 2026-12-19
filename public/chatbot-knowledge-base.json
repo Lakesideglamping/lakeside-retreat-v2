@@ -106,11 +106,6 @@
       "time": "10:00 AM",
       "lateCheckOut": "Can be arranged, subject to availability and an additional charge"
     },
-    "securityDeposit": {
-      "amount": 300,
-      "currency": "NZD",
-      "note": "Authorization hold - automatically released 48 hours after checkout"
-    },
     "cancellation": "Please contact us for our cancellation policy details",
     "pets": "Only allowed at Lakeside Cottage. Maximum 2 pets. $25 flat fee per stay. The domes are strictly no pets.",
     "smoking": "Not permitted in any accommodation"
@@ -177,9 +172,9 @@
       "keywords": ["book", "booking", "reserve", "reservation", "payment", "pay"]
     },
     {
-      "question": "What is the security deposit?",
-      "answer": "We require a $300 NZD security deposit as an authorization hold on your card. This is NOT charged - it's just a hold that is automatically released 48 hours after checkout, assuming no damage to the property.",
-      "keywords": ["deposit", "security", "bond", "hold", "charge"]
+      "question": "Do you take a security deposit or bond?",
+      "answer": "We don't take a security deposit or bond, and nothing is held on your card. As our terms set out, guests are responsible for any damage to the property, furnishings or equipment during their stay, and damage costs are charged to the card used for the booking.",
+      "keywords": ["deposit", "security deposit", "bond", "hold", "damage", "break", "broken", "breakage"]
     }
   ],
   "intents": {

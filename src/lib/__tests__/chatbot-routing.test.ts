@@ -38,6 +38,21 @@ describe("chatbot routing", () => {
     expect(r.response).toContain("Kitchenette");
   });
 
+  it("describes a property that is named outright, not the wine list", async () => {
+    // "pinot" is also a wineries keyword; a named dome must win over that.
+    const r = await ask("Tell me about Dome Pinot");
+    expect(r.intent).toBe("accommodation");
+    expect(r.response).toContain("Dome Pinot");
+    expect(r.response).not.toContain("Rippon");
+  });
+
+  it("says there is no bond, however the question is phrased", async () => {
+    for (const q of ["How much is the security deposit?", "how much is the bond?", "What happens if we break something?"]) {
+      const r = await ask(q);
+      expect(r.response, q).toContain("don't take a security deposit or bond");
+    }
+  });
+
   it("still uses the general replies when nothing more specific fits", async () => {
     expect((await ask("hi")).intent).toBe("greeting");
     expect((await ask("What are your prices?")).intent).toBe("pricing");

@@ -234,7 +234,8 @@ function formatComparisonResponse(kb: KnowledgeBase): string {
   return response;
 }
 
-function matchAccommodation(message: string, kb: KnowledgeBase): string | null {
+/** A question that names one property ("Tell me about Dome Pinot") gets that property's description. */
+function matchNamedAccommodation(message: string, kb: KnowledgeBase): string | null {
   for (const acc of kb.accommodations) {
     const nameVariants = [
       acc.name.toLowerCase(),
@@ -248,7 +249,11 @@ function matchAccommodation(message: string, kb: KnowledgeBase): string | null {
       }
     }
   }
+  return null;
+}
 
+/** "Which dome should we choose?" and the like get the side-by-side comparison. */
+function matchAccommodationComparison(message: string, kb: KnowledgeBase): string | null {
   if (
     message.includes("compare") ||
     message.includes("difference") ||
@@ -380,27 +385,40 @@ export async function processMessage(
   let response: string;
   let intent: string | undefined;
 
-  // 1. A specific FAQ beats a general reply. The general replies (greeting,
-  // pricing, booking...) fire on a single word, so "How much is the security
-  // deposit?" got the nightly price list because of "how much". An FAQ that
-  // matched on more than one word knows more about the question than that.
+  // Most specific first. The general replies (greeting, pricing, booking...)
+  // fire on a single word, so they used to win outright: "How much is the
+  // security deposit?" got the nightly price list because of "how much".
+  // And an FAQ that matched one word beat a named property: "Tell me about
+  // Dome Pinot" got the wineries answer because "pinot" is a wine keyword.
   const intentMatch = matchIntent(normalizedMessage, kb);
   const faqMatch = matchFAQ(normalizedMessage, kb);
-  if (faqMatch && (!intentMatch || faqMatch.score > ONE_KEYWORD_SCORE)) {
-    response = faqMatch.answer;
+  const strongFaq = faqMatch && faqMatch.score > ONE_KEYWORD_SCORE ? faqMatch : null;
+  const namedAccommodation = matchNamedAccommodation(normalizedMessage, kb);
+  const comparison = matchAccommodationComparison(normalizedMessage, kb);
+
+  if (strongFaq) {
+    // 1. An FAQ that matched on more than one word
+    response = strongFaq.answer;
     intent = "faq";
   } else if (intentMatch) {
     // 2. General reply
     response = intentMatch.response;
     intent = intentMatch.intent;
+  } else if (namedAccommodation) {
+    // 3. A property named outright
+    response = namedAccommodation;
+    intent = "accommodation";
+  } else if (faqMatch) {
+    // 4. An FAQ that matched on one word
+    response = faqMatch.answer;
+    intent = "faq";
   } else {
-    // 3. Accommodation matching
-    const accommodationResponse = matchAccommodation(normalizedMessage, kb);
-    if (accommodationResponse) {
-      response = accommodationResponse;
+    if (comparison) {
+      // 5. "Which should we choose?"
+      response = comparison;
       intent = "accommodation";
     } else if (process.env.OPENAI_API_KEY) {
-      // 4. AI fallback
+      // 6. AI fallback
       try {
         response = await getAIResponse(message, history, kb);
         intent = "ai";
